@@ -40,12 +40,29 @@ export function extractMermaidBlocks(markdown) {
   return blocks;
 }
 
+/**
+ * Drops inline HTML tags ("<kbd>", "</kbd>") from heading text, like GitHub does before slugging.
+ * A scan rather than a regex replace: a "<" with no closing ">" is kept as text, and anything
+ * left over is removed by the character filter in slugify, so a slug never contains markup.
+ */
+function stripTags(text) {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    const close = text[i] === '<' ? text.indexOf('>', i + 1) : -1;
+    if (close > i + 1) {
+      i = close + 1;
+      continue;
+    }
+    out += text[i];
+    i += 1;
+  }
+  return out;
+}
+
 /** GitHub-style heading anchor slug. */
 export function slugify(heading) {
-  return heading
-    .trim()
-    .toLowerCase()
-    .replace(/<[^>]+>/g, '')
+  return stripTags(heading.trim().toLowerCase())
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
     .replace(/ /g, '-');

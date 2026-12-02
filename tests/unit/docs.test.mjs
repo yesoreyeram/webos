@@ -20,8 +20,20 @@ describe('slugify', () => {
     ['ADR-0001: Client-only static architecture', 'adr-0001-client-only-static-architecture'],
     ['Keep snake_case', 'keep-snake_case'],
     ['Link [inside](x.md) heading', 'link-inside-heading'],
+    ['Press <kbd>Ctrl</kbd>+<kbd>K</kbd>', 'press-ctrlk'],
+    ['<b>Bold</b> start', 'bold-start'],
+    ['a < b', 'a--b'],
+    ['1 < 2 > 0', '1--0'],
+    ['Unclosed <tag', 'unclosed-tag'],
+    ['<scr<script>ipt>alert</script>', 'iptalert'],
   ])('%s → %s', (heading, slug) => {
     expect(slugify(heading)).toBe(slug);
+  });
+
+  it('never leaves markup characters in a slug', () => {
+    for (const heading of ['<<script>script>x', '<scr<script>ipt>', 'a <b', '>< <>', '<img src=x onerror=y>z']) {
+      expect(slugify(heading)).not.toMatch(/[<>]/);
+    }
   });
 });
 
