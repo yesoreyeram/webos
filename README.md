@@ -14,6 +14,7 @@
 - **Private by design.** No backend and no tracking. Data stays in your browser. PIN- or passphrase-protected profiles are **encrypted at rest** (AES-GCM-256).
 - **Enterprise-grade engineering:**
   - strict TypeScript and enforced module boundaries;
+  - accessible components built on [ui-sdk](https://ui-sdk.dev) headless behaviors;
   - a strict CSP;
   - WCAG 2.2 AA;
   - unit and e2e tests;
@@ -52,6 +53,7 @@ Requirements: Node.js 22+ and npm 10+.
 npm ci
 npm test                   # unit tests (Vitest)
 npm run e2e                # end-to-end tests (Playwright)
+npm run prototypes:serve   # browse the interactive prototypes at http://localhost:4321/
 npm run prototypes:render  # regenerate prototype PNGs
 ```
 
@@ -67,7 +69,7 @@ The full guide, including custom domains, rollback and troubleshooting, is in [d
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Every PR includes screenshots, unit and e2e test results, and deployment notes. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) (coding agents: [AGENTS.md](AGENTS.md)). Frontend components use [ui-sdk](https://ui-sdk.dev), see [ADR-0007](docs/adr/0007-ui-sdk-component-behaviors.md). Every PR includes screenshots, unit and e2e test results, and deployment notes. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 

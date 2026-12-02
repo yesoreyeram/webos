@@ -16,7 +16,9 @@ npx playwright install chromium   # first time only, for e2e tests
 | `npm test` | Unit tests (Vitest) |
 | `npm run e2e` | End-to-end tests (Playwright, Chromium) |
 | `npm run check:docs` | Validate relative links in Markdown docs |
+| `npm run prototypes:serve` | Copy ui-sdk into the prototypes and serve them at `http://localhost:4321/` |
 | `npm run prototypes:render` | Re-render prototype PNGs from `docs/prototypes/src` |
+| `npm run prototypes:vendor` | Copy ui-sdk's browser build from `node_modules` into `docs/prototypes/vendor/` (git-ignored) |
 | `npm run prototypes:icons` | Regenerate the prototype icon sprite |
 
 App scripts (`dev`, `build`, `preview`, `lint`, `typecheck`) are added with the application scaffold.
@@ -42,6 +44,17 @@ Every PR description must include:
 - **Unit tests:** what's covered, the command and its result (pass counts, coverage for touched modules).
 - **E2E tests:** specs added or updated, the command and its result.
 - **Deployment notes:** GitHub Pages impact, new configuration (variables), migrations, rollback considerations.
+
+## Frontend components: use ui-sdk
+
+Every interactive frontend component is built on [ui-sdk](https://ui-sdk.dev) ([ADR-0007](docs/adr/0007-ui-sdk-component-behaviors.md)). ui-sdk handles focus, keyboard, ARIA and dismissal; we write the markup and CSS.
+
+- **Read the docs that ship with the installed version** before using a part: `node_modules/@ui-sdk/react/docs/llms.txt` for the app, `node_modules/@ui-sdk/web/docs/llms.txt` for the prototypes, then the component's page under `docs/components/`. They match the pinned release; the website may describe a newer one.
+- **App:** import ui-sdk only inside `src/ui`, and use the WebOS components it exports everywhere else. **Prototypes:** use the `ui-*` custom elements; `shared/shell.js` has helpers for buttons, tooltips, menus and window controls.
+- **Style state attributes** (`[data-open]`, `[data-selected]`, `[data-pressed]`, `[data-checked]`, `[data-highlighted]`), never classes you toggle yourself. Give popup content a `display` only under `[data-open]`.
+- **Name every control.** Icon-only buttons, listboxes, toolbars and groups need `aria-label` or `aria-labelledby`.
+- **No hand-rolled behavior** (focus traps, roving tabindex, popup positioning) when a ui-sdk part covers it. If none does, say so in the PR.
+- **Upgrades** keep the exact pin (`"0.1.0-beta.23"`, no `^`) and need green unit, e2e, axe and CSP tests.
 
 ## Code standards
 

@@ -111,7 +111,20 @@ Inter features `cv11` and `ss03` give a cleaner single-storey "a" and rounded qu
 - **Containers:** Window frame, Toolbar, Sidebar nav, Tabs, Status bar, Card, Panel, Dialog (alert/confirm/form), Menu/context menu, Toast, Empty state, Skeleton, Progress bar/meter.
 - **Data:** ListView/Table (sortable, selectable, virtualized), Grid view, Breadcrumb, Tree.
 
-Every component has keyboard behavior, ARIA roles, and light/dark states documented in Storybook-style stories, delivered as component tests in v1.
+Every interactive component is built on [ui-sdk](https://ui-sdk.dev), a headless library that supplies keyboard behavior, focus management and ARIA, while the look comes from the tokens above. The component-to-part map is in [ARCHITECTURE § 16.1](ARCHITECTURE.md#161-ui-components-ui-sdk), and the decision in [ADR-0007](adr/0007-ui-sdk-component-behaviors.md).
+
+**Styling states.** Style the state attributes ui-sdk sets, never a class toggled by hand:
+
+| State | Attribute | Example |
+|---|---|---|
+| Open popup or its trigger | `data-open` | `.menu[data-open]`, `.dock-item[data-open]` |
+| Selected option, tab | `data-selected` | `.nav-item[data-selected]` |
+| Keyboard or pointer highlight | `data-highlighted` | `.res[data-highlighted]` |
+| Pressed toggle | `data-pressed` | `.chip[data-pressed]` |
+| Checked switch, checkbox, radio | `data-checked` | `.switch[data-checked]` |
+| Disabled | `data-disabled` | `.btn[data-disabled]` |
+
+Light/dark states for every component are covered by component tests and the axe e2e suite in v1.
 
 ## 5. Interaction patterns
 
@@ -120,7 +133,7 @@ Every component has keyboard behavior, ARIA roles, and light/dark states documen
 | **Launching** | Dock click, launcher, palette, desktop icon (double-click), `Alt 1–7`, file "Open with". A running single-instance app is focused instead of relaunched |
 | **Window controls** | Minimize · maximize/restore (hover = Snap layouts flyout) · close. Double-click title bar toggles maximize |
 | **Snapping** | Drag to edge/corner shows a preview (accent-tinted, 2 px outline) and snaps on release. `Alt + arrows` does the same from the keyboard. Snapped windows have 8 px gaps |
-| **Command palette** | Opens instantly, preselects the best match, groups results, scope chips, `Tab` for secondary actions, `>` for commands. Remembers recent queries per profile |
+| **Command palette** | Opens instantly, preselects the best match, groups results, scope chips, `Tab` for secondary actions, `>` for commands. `Esc` clears the query, a second `Esc` closes. Remembers recent queries per profile |
 | **Notifications** | Toast bottom-right (5 s, pauses on hover). Persisted in the center. DND suppresses toasts but keeps the badge count |
 | **Destructive actions** | Prefer **undo** over confirmation ("Moved to Trash · Undo"). Confirm only for irreversible actions (empty Trash, delete profile/account, remove PIN) using an explicit verb ("Delete profile"), never "OK" |
 | **Empty states** | Icon + one sentence + primary action ("No files yet · Upload files") |

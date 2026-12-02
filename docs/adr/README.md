@@ -10,3 +10,4 @@ We record significant decisions in the [Nygard format](https://cognitect.com/blo
 | [0004](0004-google-identity-and-local-accounts.md) | Google Identity Services + local accounts, multiple profiles per account | Accepted |
 | [0005](0005-per-profile-encryption.md) | Per-profile encryption at rest with PIN/passphrase-derived keys | Accepted |
 | [0006](0006-no-router-relative-base-meta-csp.md) | No router, relative base path, CSP via meta tag | Accepted |
+| [0007](0007-ui-sdk-component-behaviors.md) | ui-sdk for component behavior | Accepted |

@@ -24,7 +24,7 @@ flowchart LR
 | CI (every PR) | none (artifact) | `ci.yml` builds, runs unit + e2e against `vite preview`, and uploads the Playwright report |
 | **Production** | `https://yesoreyeram.github.io/webos/` | `deploy.yml` on every push to `main`, or a manual run |
 
-> **Current state (Phase 1).** Until the application lands, `deploy.yml` publishes the **prototype gallery** (`docs/prototypes/`), so stakeholders can review the designs at the production URL. The build-the-app step replaces this in the scaffold PR. The workflow shape and setup steps don't change.
+> **Current state (Phase 1).** Until the application lands, `deploy.yml` publishes the **prototype gallery** (`docs/prototypes/`), so stakeholders can review the designs at the production URL. Its build job runs `npm ci --ignore-scripts`, then `npm run prototypes:vendor`, which copies ui-sdk's browser build (the exact version in `package-lock.json`) into `vendor/ui-sdk/` next to the screens, so the gallery loads no third-party scripts. The build-the-app step replaces this in the scaffold PR. The workflow shape and setup steps don't change.
 
 ## 2. One-time repository setup
 
@@ -160,6 +160,8 @@ For local development, put `VITE_GOOGLE_CLIENT_ID=…` in `.env.local` (git-igno
 | *Sign in with Google* missing | `GOOGLE_CLIENT_ID` variable not set, or the build ran before it was added | Set the variable and re-run Deploy |
 | Google popup error `origin_mismatch` | Site origin not in *Authorized JavaScript origins* | Add the exact origin (scheme + host, no path) |
 | Console shows CSP violations | A new external resource was added | Self-host it or update the CSP (security review required) |
+| CSP violation for an inline `<style>` from ui-sdk | `<meta property="csp-nonce">` missing from `index.html` | Restore the meta tag (no nonce); never add `'unsafe-inline'` |
+| Prototype gallery shows unstyled, non-interactive controls; console says "ui-sdk is missing" | `vendor/ui-sdk/` wasn't copied | Run `npm run prototypes:vendor` (the deploy workflow and `npm run e2e` do it automatically) |
 | Users still see the old version | Waiting service worker | Click **Reload** in the update toast, or close all tabs |
 | Data "disappeared" | Different origin (custom domain vs github.io) or browser storage cleared | Data is per origin. Use Settings → Storage & Backup to export and import |
 

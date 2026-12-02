@@ -42,6 +42,7 @@ WebOS is a browser-based desktop environment, hosted as a static site on GitHub 
 - Users run a supported evergreen browser with JavaScript, IndexedDB and WebCrypto enabled.
 - Google sign-in requires the maintainer to configure a Google OAuth **Web client ID** (public value). Without it, only local accounts are offered.
 - GitHub Pages is enabled with **Source: GitHub Actions** on the repository.
+- Interactive components are built on [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/react`, pre-1.0, Apache-2.0), see [ADR-0007](adr/0007-ui-sdk-component-behaviors.md).
 
 ## 4. Functional requirements
 
@@ -162,6 +163,7 @@ WebOS is a browser-based desktop environment, hosted as a static site on GitHub 
 | NFR-MAINT-01 | Maintainability | Code quality | Strict TS, ESLint, Prettier; zero warnings in CI | CI |
 | NFR-MAINT-02 | Maintainability | Test coverage | ≥ 80 % lines on `src/kernel` and `src/lib`; e2e for every Must-have FR | Vitest coverage + traceability table |
 | NFR-MAINT-03 | Maintainability | Modularity | Import boundaries enforced; adding an app touches only `src/apps/<id>` + registry | ESLint rule + ADR |
+| NFR-MAINT-04 | Maintainability | Component foundation | Every interactive component is built on ui-sdk parts, imported only through `src/ui`; ui-sdk pinned to an exact version | ESLint `no-restricted-imports` + code review |
 | NFR-OPS-01 | Operability | Deployment | One-click/auto deploy on merge to `main`; rollback by re-running a previous deploy | GitHub Actions |
 | NFR-OPS-02 | Operability | Traceability | Version + commit SHA visible in About | e2e |
 | NFR-I18N-01 | Internationalisation | Locale readiness | All strings externalized; `Intl` for dates/numbers; logical CSS | Lint rule (no literal JSX strings in shell) |

@@ -60,7 +60,7 @@ flowchart TB
   subgraph UI["Presentation"]
     shell["Shell<br/>TopBar · Dock · Launcher · Command palette<br/>Quick settings · Notifications · Lock / Sign-in"]
     apps["Apps (lazy-loaded)<br/>Files · Editor · Terminal · Calendar & Clock<br/>Media Viewer · Calculator · Settings"]
-    ui["UI kit<br/>tokens, primitives"]
+    ui["UI kit (src/ui)<br/>tokens + ui-sdk parts"]
   end
   sdk["App SDK (AppAPI)<br/>scoped fs · windows · notify · dialogs · settings"]
   subgraph Kernel["Kernel services"]
@@ -102,7 +102,10 @@ These are enforced by ESLint `no-restricted-imports` and `import/no-cycle`.
 | `src/shell/**` | `src/kernel`, `src/sdk`, `src/ui`, `src/lib` | `src/apps/**` internals (only manifests via registry) |
 | `src/sdk/**` | `src/kernel` (public `index.ts` only) | `src/shell`, `src/apps` |
 | `src/kernel/**` | `src/platform`, `src/lib` | React, `src/shell`, `src/apps`, `src/ui` |
-| `src/ui/**`, `src/lib/**` | nothing app-specific | kernel, shell, apps |
+| `src/ui/**` | `@ui-sdk/react`, `@ui-sdk/core`, `src/lib` | kernel, shell, apps |
+| `src/lib/**` | nothing app-specific | kernel, shell, apps |
+
+`@ui-sdk/*` may be imported only inside `src/ui`. Apps and the shell use the WebOS components it exports, so a ui-sdk upgrade touches one folder ([ADR-0007](adr/0007-ui-sdk-component-behaviors.md)).
 
 Keeping the kernel free of React makes it unit-testable in Node, with `fake-indexeddb` and WebCrypto from Node 22.
 
@@ -418,6 +421,7 @@ sequenceDiagram
 
 ## 14. Accessibility architecture
 
+- **Component behavior comes from ui-sdk** ([§ 16.1](#161-ui-components-ui-sdk)). Roles, states, keyboard patterns, focus traps and focus return are implemented once in ui-sdk's core and tested there; our component tests check that `src/ui` wires labels and states correctly.
 - **Landmarks:**
   - top bar = `banner`;
   - dock = `navigation` ("Dock");
@@ -443,6 +447,7 @@ sequenceDiagram
 |---|---|---|
 | Language | TypeScript (strict, `noUncheckedIndexedAccess`) | Type safety across kernel/SDK boundary |
 | UI | React 19 | Ubiquitous, strong a11y ecosystem, concurrent rendering |
+| Component behavior | [ui-sdk](https://ui-sdk.dev): `@ui-sdk/react` + `@ui-sdk/core` (exact pin) | Headless WAI-ARIA behaviors with no styles of their own; see § 16.1 and [ADR-0007](adr/0007-ui-sdk-component-behaviors.md) |
 | Build | Vite | Fast dev server, code splitting, static output |
 | State | Zustand | Tiny, selector-based, works outside React (kernel) |
 | Storage | IndexedDB via `idb` | Structured, transactional, large quota |
@@ -454,6 +459,38 @@ sequenceDiagram
 | Tests | Vitest, Testing Library, `fake-indexeddb`, Playwright, axe-core | Unit, component, e2e, a11y |
 | Quality | ESLint (typescript-eslint, react-hooks, jsx-a11y, import), Prettier | Consistency, boundary enforcement |
 | CI/CD | GitHub Actions → GitHub Pages | Native to the repo, OIDC-based deploy |
+
+### 16.1 UI components (ui-sdk)
+
+Every interactive component is built on [ui-sdk](https://ui-sdk.dev). ui-sdk owns behavior (focus, keyboard, ARIA, dismissal, popup placement); WebOS owns markup and CSS.
+
+- **Where:** `src/ui/<Component>.tsx` wraps the ui-sdk parts, for example `ui/Menu` composes `Menu`, `MenuTrigger`, `MenuContent`, `MenuItem` and `MenuShortcut` from `@ui-sdk/react/menu`. The wrapper adds class names and token-based styles and nothing else.
+- **Styling contract:** each part renders `data-slot="…"` and state attributes (`data-open`, `data-closed`, `data-selected`, `data-highlighted`, `data-pressed`, `data-checked`, `data-disabled`, `data-side`). CSS targets those (`.menu[data-open]`, `.nav-item[data-selected]`); components never toggle state classes themselves. Popup content sets `display` only under `[data-open]`.
+- **Cascade:** ui-sdk's base CSS lives in `@layer ui-sdk`, declared first in `tokens.css`, so every WebOS rule wins without `!important`.
+- **CSP:** `index.html` includes `<meta property="csp-nonce">` (no nonce), which makes ui-sdk use constructed style sheets instead of `<style>` tags. See [SECURITY § 5](SECURITY.md#5-content-security-policy-and-browser-hardening).
+- **Docs:** each package ships its documentation in `node_modules/@ui-sdk/<package>/docs/` (start with `llms.txt`), versioned with the installed release. [AGENTS.md](../AGENTS.md) points coding agents there.
+- **Prototypes:** `docs/prototypes` uses `@ui-sdk/web`, the custom-element build of the same core, so prototypes and app share one behavior and styling contract.
+
+| WebOS component ([UX § 4](UX.md#4-components-ui-kit)) | ui-sdk part |
+|---|---|
+| Button, IconButton | Button |
+| ButtonGroup, filter chips | Toggle group + Toggle |
+| Segmented control, workspace switcher | Segmented control |
+| Switch, Checkbox, Radio, colour swatches | Switch, Checkbox, Radio group |
+| Slider, Meter, Progress | Slider, Meter, Progress |
+| Text input, search, PIN | Input, Password input, Field |
+| Select, Combobox | Select, Combobox |
+| Avatar | Avatar |
+| Tooltip, keyboard hint | Tooltip + shortcut parts (`aria-keyshortcuts`, platform key text) |
+| Menu, context menu, profile menu | Menu |
+| Dialog, launcher, command palette | Dialog (+ Command for the palette) |
+| Quick settings, Snap layouts flyout | Popover (`open-on-hover` for Snap layouts) |
+| Toolbar, dock, mobile app bar | Toolbar |
+| Sidebar nav, Settings sections | Listbox, Tabs (vertical) |
+| Editor document tabs | Tabs |
+| ListView/Table rows, filmstrip, desktop icons | Listbox |
+| Tree (Files folders) | Tree |
+| Toast | Toast |
 
 ## 17. Repository layout
 
@@ -469,7 +506,7 @@ src/
   sdk/              AppAPI given to apps
   shell/            desktop chrome (top bar, dock, windows, overlays)
   apps/<id>/        manifest.ts + lazy entry
-  ui/               design-system primitives
+  ui/               design-system components built on ui-sdk
   styles/           tokens.css, globals
   lib/              pure utilities (paths, format, i18n)
 tests/
@@ -482,7 +519,7 @@ tests/
 | Level | Tooling | Scope | Gate |
 |---|---|---|---|
 | Unit | Vitest + `fake-indexeddb` + Node WebCrypto | Kernel services, VFS rules, crypto round-trips, terminal parser, calculator engine, snapping math, migrations | ≥ 80 % line coverage on `src/kernel`, `src/lib` |
-| Component | Vitest + Testing Library (jsdom) | UI primitives, shell widgets, app views with a fake `AppAPI` | Required for new components |
+| Component | Vitest + Testing Library (jsdom) | `src/ui` wrappers (labels, states, styling hooks; behavior itself is ui-sdk's), shell widgets, app views with a fake `AppAPI` | Required for new components |
 | End-to-end | Playwright (Chromium in CI; Firefox/WebKit nightly) | User journeys in [REQUIREMENTS § 6](REQUIREMENTS.md#6-traceability) | All green before merge |
 | Accessibility | `@axe-core/playwright` + keyboard journeys | Every primary screen, light + dark | 0 serious/critical violations |
 | Visual | Playwright screenshots | Shell + each app at 1440×900 and 390×844 | Reviewed in PR (attached to PR description) |

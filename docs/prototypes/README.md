@@ -2,6 +2,10 @@
 
 High-fidelity prototypes of the **Focus Shell** design. Each PNG is rendered from the HTML/CSS source in [`src/`](src/), which uses the same design tokens the app will use ([UX.md](../UX.md)).
 
+Every interactive control is a [ui-sdk](https://ui-sdk.dev) web component (`@ui-sdk/web`, the custom-element build of the library the app uses through `@ui-sdk/react`; see [ADR-0007](../adr/0007-ui-sdk-component-behaviors.md)). So the prototypes are live: `Ctrl+K` opens the command palette, `Ctrl+Space` the launcher, menus and tooltips open, and tabs, listboxes and toolbars follow the WAI-ARIA keyboard patterns.
+
+- **Browse:** `npm run prototypes:serve`, then open `http://localhost:4321/`. The pages are ES modules, so opening the HTML files from disk (`file://`) doesn't work.
+- **ui-sdk files:** `npm run prototypes:vendor` copies the browser build from `node_modules/@ui-sdk/web` (the exact version in `package-lock.json`) into `vendor/ui-sdk/`, with its Apache-2.0 license. The folder is git-ignored; `prototypes:serve`, `prototypes:render`, `npm run e2e` and the deploy workflow all run the copy for you.
 - **Regenerate:** `npm run prototypes:render`, or `npm run prototypes:render -- 05-desktop-multitasking` for one screen.
 - **Icon sprite:** `npm run prototypes:icons` (icons from [Lucide](https://lucide.dev), ISC license).
 - **Live gallery:** published to GitHub Pages by the deploy workflow (see [DEPLOYMENT.md](../DEPLOYMENT.md)).

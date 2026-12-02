@@ -92,6 +92,7 @@ upgrade-insecure-requests
 ```
 
 - **No `'unsafe-inline'` or `'unsafe-eval'`.** Vite emits external, hashed JS and CSS. React's `style={…}` assignments go through the CSSOM, which CSP doesn't block.
+- **ui-sdk styles without `'unsafe-inline'`.** ui-sdk ([ADR-0007](adr/0007-ui-sdk-component-behaviors.md)) injects a small base stylesheet. GitHub Pages can't issue per-request nonces, so `index.html` includes `<meta property="csp-nonce">` **without** a `nonce` attribute; ui-sdk then adds its CSS as constructed style sheets (`adoptedStyleSheets`), which `style-src 'self'` doesn't block. Never add `'unsafe-inline'` to make a component render. An e2e test loads ui-sdk under this exact policy and fails on any violation.
 - **Google origins are added only when Google sign-in is enabled.** If `VITE_GOOGLE_CLIENT_ID` is empty at build time, the Vite HTML transform drops them.
 - **Not available through a meta tag:** `frame-ancestors`, `report-uri`/`report-to` and `sandbox`. Clickjacking is handled by the frame guard (E2). CSP violations are caught by a `securitypolicyviolation` listener that writes to the local diagnostics log, and e2e tests fail on any violation.
 - **Other meta tags:** `<meta name="referrer" content="strict-origin-when-cross-origin">`, plus `color-scheme`.
@@ -151,6 +152,12 @@ The goal is to encrypt the data of a protected profile at rest, unlockable only 
   - third-party actions pinned (SHA pinning recommended, kept current by Dependabot);
   - deploy uses the `github-pages` environment restricted to `main`.
 - **Dependencies:** minimal runtime set (see [ARCHITECTURE § 16](ARCHITECTURE.md#16-technology-stack)); Dependabot weekly for npm and Actions; `npm audit --omit=dev --audit-level=high` in CI.
+- **ui-sdk (pre-1.0):**
+  - pinned to an exact version (no `^`), so the lockfile and `package.json` agree on one reviewed release;
+  - bundled into the app by Vite, or, for the prototypes, copied from `node_modules` by `npm run prototypes:vendor`; never loaded from a CDN, so no third-party origin enters the CSP;
+  - installed with `npm ci --ignore-scripts` in the deploy workflow;
+  - its Apache-2.0 `LICENSE` ships next to the vendored files;
+  - upgrades arrive as Dependabot PRs and merge only after unit, e2e, axe and CSP tests pass and the bundled release notes are read.
 - **Static analysis:** TypeScript strict; ESLint security-relevant rules (`no-eval`, `no-implied-eval`, `react/no-danger` with a single allow-listed wrapper); CodeQL `javascript-typescript`.
 - **Secrets:** none needed at runtime. The Google client ID is a public *variable*, not a secret. Secret scanning and push protection are enabled on the repo.
 - **Review checklist:** every PR description includes screenshots, unit and e2e test evidence, and deployment notes (see `.github/pull_request_template.md`).
