@@ -10,7 +10,9 @@
   },
   "scripts": {
     "prototypes:icons": "node scripts/build-prototype-icons.mjs",
+    "prototypes:vendor": "node scripts/vendor-ui-sdk.mjs",
     "prototypes:render": "node scripts/render-prototypes.mjs",
+    "prototypes:serve": "node scripts/vendor-ui-sdk.mjs && node scripts/serve-static.mjs docs/prototypes 4321",
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
@@ -19,6 +21,8 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "1.63.0",
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/web": "0.1.0-beta.23",
     "lucide-static": "^1.61.0",
     "mermaid": "^12.2.0",
     "vitest": "^5.0.5"

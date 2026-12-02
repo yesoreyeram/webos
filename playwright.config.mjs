@@ -15,7 +15,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
   webServer: {
-    command: `node scripts/serve-static.mjs docs/prototypes ${PORT}`,
+    command: `node scripts/vendor-ui-sdk.mjs && node scripts/serve-static.mjs docs/prototypes ${PORT}`,
     url: `http://127.0.0.1:${PORT}/index.html`,
     reuseExistingServer: !process.env.CI,
   },
