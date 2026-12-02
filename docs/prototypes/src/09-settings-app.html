@@ -16,84 +16,99 @@
   .gh { padding: 14px 16px 2px; }
   .gh b { font-size: 14px; }
   .gh div { color: var(--text-2); font-size: 12.5px; margin-top: 2px; }
+  .content[data-slot='tabs-panel'] { outline: none; }
   .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px 16px 16px; }
-  .th { border-radius: 12px; border: 1px solid var(--border); padding: 8px 8px 10px; }
-  .th.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft-2); }
+  .th { display: block; border-radius: 12px; border: 1px solid var(--border); padding: 8px 8px 10px; }
+  .th:hover { border-color: var(--border-strong); }
+  .th:has([data-checked]) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft-2); }
+  .th:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .mini { height: 88px; border-radius: 8px; position: relative; overflow: hidden; }
   .mini .mtb { position: absolute; left: 0; right: 0; top: 0; height: 10px; }
   .mini .mwin { position: absolute; left: 14px; top: 20px; width: 70%; height: 50px; border-radius: 6px; }
   .mini .mdock { position: absolute; left: 50%; bottom: 6px; width: 46%; height: 10px; transform: translateX(-50%); border-radius: 4px; }
   .th .row { margin-top: 10px; gap: 8px; font-weight: 500; }
-  .radio { width: 16px; height: 16px; border-radius: 999px; border: 1.5px solid var(--border-strong); }
-  .radio.on { border: 5px solid var(--accent); }
   .item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-top: 1px solid var(--border); }
   .item .t b { display: block; font-weight: 500; }
   .item .t span { color: var(--text-2); font-size: 12.5px; }
   .item .t { flex: 1; }
-  .sw { display: flex; gap: 10px; }
-  .sw i { width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); color: #fff; }
-  .sw i.on { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px currentColor; }
-  .walls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 0 16px 16px; }
-  .wall { height: 66px; border-radius: 10px; position: relative; }
-  .wall.on { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--accent); }
-  .wall .ck { position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; border-radius: 999px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+  .item .swatches .swatch { width: 26px; height: 26px; }
+  .walls { display: grid; grid-template-columns: 4fr 1fr; gap: 10px; padding: 0 16px 16px; }
+  .walls [data-slot='radio-group'] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .wall { display: block; width: 100%; height: 66px; border-radius: 10px; position: relative; }
+  .wall[data-checked] { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--accent); }
+  .wall .ck { position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; border-radius: 999px; background: var(--accent); color: #fff; place-items: center; }
+  .wall .ck[data-checked] { display: grid; }
   .wall .ck svg.i { width: 11px; height: 11px; stroke-width: 3; }
   .wall.up { border: 1.5px dashed var(--border-strong); display: grid; place-items: center; color: var(--text-2); font-size: 12px; font-weight: 500; }
-  .select { height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--border-strong); display: inline-flex; align-items: center; gap: 24px; font-weight: 500; font-size: 12.5px; background: var(--surface-1); }
+  .wall.up:hover { border-color: var(--accent); color: var(--accent-text); }
+  .empty-panel { color: var(--text-2); }
 </style>
 </head>
 <body>
 <div class="screen" id="screen">
   <section class="win settings" aria-label="Settings">
-    <div class="titlebar"><i data-tile="settings" data-size="20"></i><span>Settings</span>
-      <div class="win-controls"><span class="wc"><i data-icon="minus"></i></span><span class="wc"><i data-icon="square"></i></span><span class="wc close"><i data-icon="x"></i></span></div></div>
-    <div class="win-body">
+    <div class="titlebar"><i data-tile="settings" data-size="20" data-decorative></i><span>Settings</span>
+      <i data-win-controls="min,max,close"></i></div>
+    <ui-tabs class="win-body" orientation="vertical" default-value="appearance">
       <aside class="sidebar">
-        <div class="input"><i data-icon="search" style="width:14px;height:14px"></i>Find a setting</div>
-        <div class="prof"><span class="avatar" style="--size:34px">JD</span><div class="col grow"><b>Jordan Diaz</b><span class="t-xs muted">Work profile · Google</span></div></div>
-        <div class="nav-item active"><i data-icon="palette"></i>Appearance</div>
-        <div class="nav-item"><i data-icon="monitor"></i>Desktop &amp; Dock</div>
-        <div class="nav-item"><i data-icon="bell"></i>Notifications</div>
-        <div class="nav-item"><i data-icon="users"></i>Profiles &amp; Account</div>
-        <div class="nav-item"><i data-icon="shield-check"></i>Privacy &amp; Security</div>
-        <div class="nav-item"><i data-icon="database"></i>Storage &amp; Backup</div>
-        <div class="nav-item"><i data-icon="keyboard"></i>Keyboard shortcuts</div>
-        <div class="nav-item"><i data-icon="accessibility"></i>Accessibility</div>
-        <div class="nav-item"><i data-icon="languages"></i>Language &amp; Region</div>
-        <div class="nav-item"><i data-icon="info"></i>About WebOS</div>
+        <label class="input"><i data-icon="search" style="width:14px;height:14px"></i><ui-input><input type="search" placeholder="Find a setting" aria-label="Find a setting" /></ui-input></label>
+        <div class="prof"><ui-avatar class="avatar" style="--size:34px" aria-hidden="true"><ui-avatar-fallback>JD</ui-avatar-fallback></ui-avatar><div class="col grow"><b>Jordan Diaz</b><span class="t-xs muted">Work profile · Google</span></div></div>
+        <ui-tabs-list class="nav" aria-label="Settings sections">
+          <ui-tabs-tab value="appearance"><button class="nav-item"><i data-icon="palette"></i>Appearance</button></ui-tabs-tab>
+          <ui-tabs-tab value="desktop"><button class="nav-item"><i data-icon="monitor"></i>Desktop &amp; Dock</button></ui-tabs-tab>
+          <ui-tabs-tab value="notifications"><button class="nav-item"><i data-icon="bell"></i>Notifications</button></ui-tabs-tab>
+          <ui-tabs-tab value="profiles"><button class="nav-item"><i data-icon="users"></i>Profiles &amp; Account</button></ui-tabs-tab>
+          <ui-tabs-tab value="privacy"><button class="nav-item"><i data-icon="shield-check"></i>Privacy &amp; Security</button></ui-tabs-tab>
+          <ui-tabs-tab value="storage"><button class="nav-item"><i data-icon="database"></i>Storage &amp; Backup</button></ui-tabs-tab>
+          <ui-tabs-tab value="shortcuts"><button class="nav-item"><i data-icon="keyboard"></i>Keyboard shortcuts</button></ui-tabs-tab>
+          <ui-tabs-tab value="accessibility"><button class="nav-item"><i data-icon="accessibility"></i>Accessibility</button></ui-tabs-tab>
+          <ui-tabs-tab value="language"><button class="nav-item"><i data-icon="languages"></i>Language &amp; Region</button></ui-tabs-tab>
+          <ui-tabs-tab value="about"><button class="nav-item"><i data-icon="info"></i>About WebOS</button></ui-tabs-tab>
+        </ui-tabs-list>
       </aside>
-      <div class="content">
+      <ui-tabs-panel class="content" value="appearance">
         <div><h1>Appearance</h1><div class="muted" style="margin-top:4px">Changes apply instantly to the <b>Work</b> profile only.</div></div>
 
         <div class="group">
-          <div class="gh"><b>Theme</b></div>
-          <div class="themes">
-            <div class="th on"><div class="mini" style="background:linear-gradient(160deg,#dbeafe,#ede9fe)"><span class="mtb" style="background:rgba(255,255,255,.8)"></span><span class="mwin" style="background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)"></span><span class="mdock" style="background:rgba(255,255,255,.85)"></span></div><div class="row"><span class="radio on"></span>Light</div></div>
-            <div class="th"><div class="mini" style="background:linear-gradient(160deg,#0f172a,#1e1b4b)"><span class="mtb" style="background:rgba(30,32,40,.9)"></span><span class="mwin" style="background:#1c1f26;box-shadow:0 2px 6px rgba(0,0,0,.4)"></span><span class="mdock" style="background:rgba(40,42,50,.9)"></span></div><div class="row"><span class="radio"></span>Dark</div></div>
-            <div class="th"><div class="mini" style="background:linear-gradient(90deg,#dbeafe 50%,#0f172a 50%)"><span class="mtb" style="background:linear-gradient(90deg,rgba(255,255,255,.8) 50%,rgba(30,32,40,.9) 50%)"></span><span class="mwin" style="background:linear-gradient(90deg,#fff 50%,#1c1f26 50%)"></span><span class="mdock" style="background:linear-gradient(90deg,#fff 50%,#2a2d35 50%)"></span></div><div class="row"><span class="radio"></span>Match system</div></div>
-          </div>
-          <div class="item"><div class="t"><b>Accent color</b><span>Used for selections, focus rings and primary buttons</span></div>
-            <div class="sw"><i class="on" style="background:#2563eb;color:#2563eb"></i><i style="background:#7c3aed"></i><i style="background:#0d9488"></i><i style="background:#16a34a"></i><i style="background:#ea580c"></i><i style="background:#e11d48"></i><i style="background:#475467"></i></div></div>
+          <div class="gh"><b id="theme-label">Theme</b></div>
+          <ui-radio-group class="themes" aria-labelledby="theme-label" default-value="light">
+            <label class="th"><div class="mini" aria-hidden="true" style="background:linear-gradient(160deg,#dbeafe,#ede9fe)"><span class="mtb" style="background:rgba(255,255,255,.8)"></span><span class="mwin" style="background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)"></span><span class="mdock" style="background:rgba(255,255,255,.85)"></span></div><div class="row"><ui-radio class="radio" value="light"></ui-radio>Light</div></label>
+            <label class="th"><div class="mini" aria-hidden="true" style="background:linear-gradient(160deg,#0f172a,#1e1b4b)"><span class="mtb" style="background:rgba(30,32,40,.9)"></span><span class="mwin" style="background:#1c1f26;box-shadow:0 2px 6px rgba(0,0,0,.4)"></span><span class="mdock" style="background:rgba(40,42,50,.9)"></span></div><div class="row"><ui-radio class="radio" value="dark"></ui-radio>Dark</div></label>
+            <label class="th"><div class="mini" aria-hidden="true" style="background:linear-gradient(90deg,#dbeafe 50%,#0f172a 50%)"><span class="mtb" style="background:linear-gradient(90deg,rgba(255,255,255,.8) 50%,rgba(30,32,40,.9) 50%)"></span><span class="mwin" style="background:linear-gradient(90deg,#fff 50%,#1c1f26 50%)"></span><span class="mdock" style="background:linear-gradient(90deg,#fff 50%,#2a2d35 50%)"></span></div><div class="row"><ui-radio class="radio" value="system"></ui-radio>Match system</div></label>
+          </ui-radio-group>
+          <div class="item"><div class="t"><b id="accent-label">Accent color</b><span id="accent-desc">Used for selections, focus rings and primary buttons</span></div>
+            <ui-radio-group class="swatches" aria-labelledby="accent-label" aria-describedby="accent-desc" default-value="blue"><ui-radio class="swatch" value="blue" aria-label="Blue" style="background:#2563eb"></ui-radio><ui-radio class="swatch" value="violet" aria-label="Violet" style="background:#7c3aed"></ui-radio><ui-radio class="swatch" value="teal" aria-label="Teal" style="background:#0d9488"></ui-radio><ui-radio class="swatch" value="green" aria-label="Green" style="background:#16a34a"></ui-radio><ui-radio class="swatch" value="orange" aria-label="Orange" style="background:#ea580c"></ui-radio><ui-radio class="swatch" value="rose" aria-label="Rose" style="background:#e11d48"></ui-radio><ui-radio class="swatch" value="slate" aria-label="Slate" style="background:#475467"></ui-radio></ui-radio-group></div>
         </div>
 
         <div class="group">
-          <div class="gh"><b>Wallpaper</b><div>Choose a built-in wallpaper or upload your own image (stored in this profile).</div></div>
+          <div class="gh"><b id="wall-label">Wallpaper</b><div>Choose a built-in wallpaper or upload your own image (stored in this profile).</div></div>
           <div style="height:12px"></div>
           <div class="walls">
-            <div class="wall on" style="background:radial-gradient(circle at 20% 20%,#93c5fd,transparent 60%),radial-gradient(circle at 85% 15%,#c4b5fd,transparent 55%),radial-gradient(circle at 70% 100%,#7dd3fc,transparent 60%),#eef2ff"><span class="ck"><i data-icon="check"></i></span></div>
-            <div class="wall" style="background:linear-gradient(135deg,#fde68a,#fca5a5 50%,#c4b5fd)"></div>
-            <div class="wall" style="background:radial-gradient(circle at 30% 30%,#3b82f6,transparent 55%),radial-gradient(circle at 80% 70%,#8b5cf6,transparent 55%),#0b1020"></div>
-            <div class="wall" style="background:linear-gradient(160deg,#a7f3d0,#5eead4 45%,#0e7490)"></div>
-            <div class="wall up"><span class="row gap-6"><i data-icon="upload" style="width:14px;height:14px"></i>Upload</span></div>
+            <ui-radio-group aria-labelledby="wall-label" default-value="aurora">
+              <ui-radio class="wall" value="aurora" aria-label="Aurora" style="background:radial-gradient(circle at 20% 20%,#93c5fd,transparent 60%),radial-gradient(circle at 85% 15%,#c4b5fd,transparent 55%),radial-gradient(circle at 70% 100%,#7dd3fc,transparent 60%),#eef2ff"><ui-radio-indicator class="ck"><i data-icon="check"></i></ui-radio-indicator></ui-radio>
+              <ui-radio class="wall" value="sunset" aria-label="Sunset" style="background:linear-gradient(135deg,#fde68a,#fca5a5 50%,#c4b5fd)"><ui-radio-indicator class="ck"><i data-icon="check"></i></ui-radio-indicator></ui-radio>
+              <ui-radio class="wall" value="midnight" aria-label="Midnight" style="background:radial-gradient(circle at 30% 30%,#3b82f6,transparent 55%),radial-gradient(circle at 80% 70%,#8b5cf6,transparent 55%),#0b1020"><ui-radio-indicator class="ck"><i data-icon="check"></i></ui-radio-indicator></ui-radio>
+              <ui-radio class="wall" value="lagoon" aria-label="Lagoon" style="background:linear-gradient(160deg,#a7f3d0,#5eead4 45%,#0e7490)"><ui-radio-indicator class="ck"><i data-icon="check"></i></ui-radio-indicator></ui-radio>
+            </ui-radio-group>
+            <ui-button><button class="wall up"><span class="row gap-6"><i data-icon="upload" style="width:14px;height:14px"></i>Upload</span></button></ui-button>
           </div>
         </div>
 
         <div class="group">
-          <div class="item" style="border-top:0"><div class="t"><b>Transparency effects</b><span>Frosted glass on the top bar, dock and panels</span></div><span class="switch on"></span></div>
-          <div class="item"><div class="t"><b>Reduce motion</b><span>Minimize animations. Defaults to your system preference.</span></div><span class="switch"></span></div>
+          <label class="item" style="border-top:0"><span class="t"><b>Transparency effects</b><span>Frosted glass on the top bar, dock and panels</span></span><ui-switch class="switch" default-checked><ui-switch-thumb></ui-switch-thumb></ui-switch></label>
+          <label class="item"><span class="t"><b>Reduce motion</b><span>Minimize animations. Defaults to your system preference.</span></span><ui-switch class="switch"><ui-switch-thumb></ui-switch-thumb></ui-switch></label>
         </div>
-      </div>
-    </div>
+      </ui-tabs-panel>
+      <ui-tabs-panel class="content empty-panel" value="desktop"><h1>Desktop &amp; Dock</h1></ui-tabs-panel>
+      <ui-tabs-panel class="content empty-panel" value="notifications"><h1>Notifications</h1></ui-tabs-panel>
+      <ui-tabs-panel class="content empty-panel" value="profiles"><h1>Profiles &amp; Account</h1></ui-tabs-panel>
+      <ui-tabs-panel class="content empty-panel" value="privacy"><h1>Privacy &amp; Security</h1></ui-tabs-panel>
+      <ui-tabs-panel class="content empty-panel" value="storage"><h1>Storage &amp; Backup</h1></ui-tabs-panel>
+      <ui-tabs-panel class="content empty-panel" value="shortcuts"><h1>Keyboard shortcuts</h1></ui-tabs-panel>
+      <ui-tabs-panel class="content empty-panel" value="accessibility"><h1>Accessibility</h1></ui-tabs-panel>
+      <ui-tabs-panel class="content empty-panel" value="language"><h1>Language &amp; Region</h1></ui-tabs-panel>
+      <ui-tabs-panel class="content empty-panel" value="about"><h1>About WebOS</h1></ui-tabs-panel>
+    </ui-tabs>
   </section>
 </div>
 <script src="shared/icons.js"></script>

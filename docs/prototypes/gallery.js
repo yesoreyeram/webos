@@ -19,7 +19,7 @@ fetch('src/screens.json')
       title.textContent = s.title;
       const link = document.createElement('a');
       link.href = `src/${s.file}${s.query || ''}`;
-      link.textContent = 'Open HTML';
+      link.textContent = 'Open interactive';
       cap.append(num, title, link);
       fig.append(img, cap);
       main.append(fig);

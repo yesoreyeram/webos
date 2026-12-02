@@ -25,11 +25,13 @@
   .preview .tiles { display: flex; gap: 8px; padding: 8px; border-radius: 16px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.7); }
   .card-signin { padding: 32px; border-radius: 20px; background: var(--glass-bg-strong); }
   .card-signin h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.02em; }
-  .gbtn { height: 44px; border-radius: 10px; border: 1px solid #dadce0; background: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500; font-size: 14px; color: #1f1f1f; box-shadow: var(--shadow-1); }
+  .gbtn { width: 100%; height: 44px; border-radius: 10px; border: 1px solid #dadce0; background: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500; font-size: 14px; color: #1f1f1f; box-shadow: var(--shadow-1); }
   .or { display: flex; align-items: center; gap: 12px; color: var(--text-3); font-size: 12px; margin: 18px 0; }
   .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-  .acct { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-1); }
-  .acct + .acct { margin-top: 8px; }
+  .gbtn:hover { background: #f8f9fa; }
+  .accounts { display: flex; flex-direction: column; gap: 8px; }
+  .acct { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-1); }
+  .acct:hover { border-color: var(--border-strong); }
   .acct .who { flex: 1; min-width: 0; }
   .acct .who b { display: block; font-size: 13px; }
   .acct .who span { font-size: 12px; color: var(--text-2); }
@@ -44,9 +46,26 @@
 
   <div class="corner c-tl"><span class="brand" data-brand></span>WebOS</div>
   <div class="corner c-tr">
-    <span class="btn ghost sm" style="color:#344054"><i data-icon="languages"></i>English (US)</span>
-    <span class="btn ghost sm icon" style="color:#344054"><i data-icon="accessibility"></i></span>
-    <span class="btn ghost sm icon" style="color:#344054"><i data-icon="sun-moon"></i></span>
+    <ui-menu>
+      <ui-menu-trigger><button class="btn ghost sm" style="color:#344054"><i data-icon="languages"></i>English (US)</button></ui-menu-trigger>
+      <ui-menu-content class="menu" align="end" hidden>
+        <ui-menu-radio-group default-value="en-US">
+          <ui-menu-radio-item value="en-US">English (US)<ui-menu-item-indicator><i data-icon="check"></i></ui-menu-item-indicator></ui-menu-radio-item>
+          <ui-menu-radio-item value="en-GB">English (UK)<ui-menu-item-indicator><i data-icon="check"></i></ui-menu-item-indicator></ui-menu-radio-item>
+          <ui-menu-radio-item value="de">Deutsch<ui-menu-item-indicator><i data-icon="check"></i></ui-menu-item-indicator></ui-menu-radio-item>
+          <ui-menu-radio-item value="fr">Français<ui-menu-item-indicator><i data-icon="check"></i></ui-menu-item-indicator></ui-menu-radio-item>
+        </ui-menu-radio-group>
+      </ui-menu-content>
+    </ui-menu>
+    <ui-menu>
+      <ui-menu-trigger><button class="btn ghost sm icon" style="color:#344054" aria-label="Accessibility options"><i data-icon="accessibility"></i></button></ui-menu-trigger>
+      <ui-menu-content class="menu" align="end" hidden>
+        <ui-menu-checkbox-item value="reduce-motion">Reduce motion<ui-menu-item-indicator><i data-icon="check"></i></ui-menu-item-indicator></ui-menu-checkbox-item>
+        <ui-menu-checkbox-item value="contrast">Increase contrast<ui-menu-item-indicator><i data-icon="check"></i></ui-menu-item-indicator></ui-menu-checkbox-item>
+        <ui-menu-checkbox-item value="large-text">Larger text<ui-menu-item-indicator><i data-icon="check"></i></ui-menu-item-indicator></ui-menu-checkbox-item>
+      </ui-menu-content>
+    </ui-menu>
+    <ui-toggle><button class="btn ghost sm icon" style="color:#344054" aria-label="Dark theme"><i data-icon="sun-moon"></i></button></ui-toggle>
   </div>
 
   <div class="shell">
@@ -68,13 +87,15 @@
       <h2>Welcome back</h2>
       <div class="muted" style="margin-bottom:22px">Choose an account to continue.</div>
 
-      <div class="acct hover"><span class="avatar" style="--size:36px">JD</span><div class="who"><b>Jordan Diaz</b><span>jordan.diaz@example.com · 3 profiles</span></div><span data-google style="display:grid"></span></div>
-      <div class="acct"><span class="avatar slate" style="--size:36px"><i data-icon="user" style="width:18px;height:18px"></i></span><div class="who"><b>Shared desk</b><span>Local account · 1 profile</span></div><i data-icon="chevron-right" style="color:var(--text-3)"></i></div>
+      <div class="accounts" role="group" aria-label="Remembered accounts">
+        <ui-button><button class="acct" style="border-color:var(--accent);box-shadow:var(--focus-ring)"><ui-avatar class="avatar" style="--size:36px" aria-hidden="true"><ui-avatar-fallback>JD</ui-avatar-fallback></ui-avatar><span class="who"><b>Jordan Diaz</b><span>jordan.diaz@example.com · 3 profiles</span></span><span data-google style="display:grid"></span></button></ui-button>
+        <ui-button><button class="acct"><ui-avatar class="avatar slate" style="--size:36px" aria-hidden="true"><ui-avatar-fallback><i data-icon="user" style="width:18px;height:18px"></i></ui-avatar-fallback></ui-avatar><span class="who"><b>Shared desk</b><span>Local account · 1 profile</span></span><i data-icon="chevron-right" style="color:var(--text-3)"></i></button></ui-button>
+      </div>
 
       <div class="or">or</div>
 
-      <div class="gbtn"><span data-google style="display:grid"></span>Sign in with Google</div>
-      <div class="btn lg block" style="margin-top:10px"><i data-icon="user-plus"></i>Create a local account</div>
+      <ui-button><button class="gbtn"><span data-google style="display:grid"></span>Sign in with Google</button></ui-button>
+      <ui-button><button class="btn lg block" style="margin-top:10px"><i data-icon="user-plus"></i>Create a local account</button></ui-button>
 
       <div class="note"><i data-icon="shield-check"></i><span>Google sign-in only identifies you. Files and settings stay in this browser and can be protected with a profile PIN.</span></div>
     </div>

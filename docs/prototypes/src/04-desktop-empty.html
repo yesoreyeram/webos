@@ -14,9 +14,7 @@
   .step b { display: block; font-size: 13px; margin-bottom: 2px; }
   .step span.d { font-size: 12px; color: var(--text-2); }
   .step.done .ic { background: var(--success-soft); color: var(--success); }
-  .progress { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: var(--text-2); font-size: 12px; }
-  .bar { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-  .bar span { display: block; width: 25%; height: 100%; background: var(--success); }
+  .setup { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: var(--text-2); font-size: 12px; }
   .clockw .big { font-size: 40px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
   .ev { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; }
   .ev + .ev { border-top: 1px solid var(--border); }
@@ -29,29 +27,29 @@
 <body>
 <div class="screen" id="screen">
 
-  <div class="desk-icons">
-    <div class="desk-icon"><span class="big ficon folder"><i data-icon="house"></i></span>Home</div>
-    <div class="desk-icon sel"><span class="big ficon md"><i data-icon="book-open"></i></span>Welcome.md</div>
-    <div class="desk-icon"><span class="big ficon img"><i data-icon="images"></i></span>Pictures</div>
-  </div>
+  <ui-listbox class="desk-icons" aria-label="Desktop" default-value="welcome">
+    <ui-listbox-item class="desk-icon" value="home"><span class="big ficon folder"><i data-icon="house"></i></span>Home</ui-listbox-item>
+    <ui-listbox-item class="desk-icon" value="welcome"><span class="big ficon md"><i data-icon="book-open"></i></span>Welcome.md</ui-listbox-item>
+    <ui-listbox-item class="desk-icon" value="pictures"><span class="big ficon img"><i data-icon="images"></i></span>Pictures</ui-listbox-item>
+  </ui-listbox>
 
-  <div class="welcome glass">
+  <section class="welcome glass" aria-labelledby="welcome-title">
     <div class="row gap-12" style="align-items:flex-start">
       <div class="grow">
         <span class="badge accent" style="margin-bottom:10px"><i data-icon="sparkles" style="width:12px;height:12px"></i>New profile</span>
-        <h2>Welcome to WebOS, Jordan</h2>
+        <h2 id="welcome-title">Welcome to WebOS, Jordan</h2>
         <div class="lead">A few quick steps to make the <b>Work</b> profile yours.</div>
       </div>
-      <span class="btn ghost icon sm"><i data-icon="x"></i></span>
+      <ui-button><button class="btn ghost icon sm" aria-label="Dismiss welcome"><i data-icon="x"></i></button></ui-button>
     </div>
     <div class="steps">
       <div class="step done"><span class="ic"><i data-icon="check"></i></span><div><b>Create your profile</b><span class="d">Signed in with Google</span></div></div>
       <div class="step"><span class="ic" style="background:var(--accent-soft);color:var(--accent)"><i data-icon="lock"></i></span><div><b>Protect with a PIN</b><span class="d">Encrypts this profile's data at rest</span></div></div>
       <div class="step"><span class="ic" style="background:#f3e8ff;color:#7c3aed"><i data-icon="palette"></i></span><div><b>Personalize</b><span class="d">Theme, accent color and wallpaper</span></div></div>
-      <div class="step"><span class="ic" style="background:#fff1e6;color:#ea580c"><i data-icon="command"></i></span><div><b>Try the command palette</b><span class="d">Press <span class="kbd">Ctrl K</span> to find anything</span></div></div>
+      <div class="step"><span class="ic" style="background:#fff1e6;color:#ea580c"><i data-icon="command"></i></span><div><b>Try the command palette</b><span class="d">Press <span class="kbd">Ctrl+K</span> to find anything</span></div></div>
     </div>
-    <div class="progress"><span>1 of 4 done</span><div class="bar"><span></span></div><span class="btn sm primary">Continue setup</span></div>
-  </div>
+    <div class="setup"><span>1 of 4 done</span><ui-progress class="progress grow" value="25" aria-label="Setup progress"><ui-progress-track><ui-progress-indicator></ui-progress-indicator></ui-progress-track></ui-progress><ui-button><button class="btn sm primary">Continue setup</button></ui-button></div>
+  </section>
 
   <aside class="widgets">
     <div class="widget glass clockw">

@@ -16,19 +16,23 @@
   .who b { font-size: 18px; }
   .who span { font-size: 13px; opacity: .8; }
   .pin { margin-top: 22px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; height: 46px; width: 300px; border-radius: 14px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); box-shadow: 0 0 0 4px rgba(255,255,255,.08); }
-  .pin .dots { display: flex; gap: 10px; flex: 1; }
-  .pin .dots i { width: 10px; height: 10px; border-radius: 999px; background: #fff; display: block; }
-  .pin .dots i.e { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+  .pin > ui-password-input { flex: 1; min-width: 0; display: flex; }
+  .pin > ui-button { flex: none; }
+  .pin input { flex: 1; width: 100%; min-width: 0; border: 0; padding: 0; background: transparent; outline: none; color: #fff; font-size: 22px; letter-spacing: 8px; }
+  .pin input::placeholder { color: rgba(255,255,255,.75); font-size: 14px; letter-spacing: 0; }
+  .pin:focus-within { box-shadow: 0 0 0 4px rgba(255,255,255,.3); }
   .go { width: 32px; height: 32px; border-radius: 10px; background: #fff; color: #1d4ed8; display: grid; place-items: center; }
   .pad { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 64px); gap: 12px; }
-  .key { height: 52px; border-radius: 14px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 20px; font-weight: 500; }
+  .key { width: 100%; height: 52px; color: #fff; border-radius: 14px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 20px; font-weight: 500; }
+  .key:hover { background: rgba(255,255,255,.22); }
   .key small { font-size: 8.5px; letter-spacing: .14em; opacity: .7; margin-top: -2px; }
   .key.ghost { background: transparent; border-color: transparent; }
   .key.down { background: rgba(255,255,255,.32); }
   .links { margin-top: 22px; display: flex; gap: 8px; }
-  .links span { height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.12); display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; }
+  .links button { height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.12); display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: #fff; }
+  .links button:hover { background: rgba(255,255,255,.2); }
   .status { position: absolute; z-index: 1; bottom: 22px; right: 28px; display: flex; gap: 14px; color: #fff; opacity: .9; font-size: 12.5px; align-items: center; }
-  .status span { display: flex; align-items: center; gap: 6px; }
+  .status > span, .status button { display: flex; align-items: center; gap: 6px; color: #fff; }
   .notice { position: absolute; z-index: 1; bottom: 22px; left: 28px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); font-size: 12.5px; }
   .notice .app-tile { --s: 28px; }
 </style>
@@ -46,23 +50,23 @@
     </div>
     <div class="pin">
       <i data-icon="key-round" style="opacity:.8"></i>
-      <div class="dots"><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i></div>
-      <span class="go"><i data-icon="arrow-right"></i></span>
+      <ui-password-input default-value="1234"><input inputmode="numeric" placeholder="Enter PIN" aria-label="PIN for the Work profile" /></ui-password-input>
+      <ui-button><button class="go" aria-label="Unlock"><i data-icon="arrow-right"></i></button></ui-button>
     </div>
-    <div class="pad">
-      <span class="key">1<small>&nbsp;</small></span><span class="key">2<small>ABC</small></span><span class="key">3<small>DEF</small></span>
-      <span class="key">4<small>GHI</small></span><span class="key down">5<small>JKL</small></span><span class="key">6<small>MNO</small></span>
-      <span class="key">7<small>PQRS</small></span><span class="key">8<small>TUV</small></span><span class="key">9<small>WXYZ</small></span>
-      <span class="key ghost"><i data-icon="fingerprint" style="opacity:.5"></i></span><span class="key">0</span><span class="key ghost"><i data-icon="delete"></i></span>
+    <div class="pad" role="group" aria-label="PIN keypad">
+      <ui-button><button class="key">1<small aria-hidden="true">&nbsp;</small></button></ui-button><ui-button><button class="key">2<small aria-hidden="true">ABC</small></button></ui-button><ui-button><button class="key">3<small aria-hidden="true">DEF</small></button></ui-button>
+      <ui-button><button class="key">4<small aria-hidden="true">GHI</small></button></ui-button><ui-button><button class="key down">5<small aria-hidden="true">JKL</small></button></ui-button><ui-button><button class="key">6<small aria-hidden="true">MNO</small></button></ui-button>
+      <ui-button><button class="key">7<small aria-hidden="true">PQRS</small></button></ui-button><ui-button><button class="key">8<small aria-hidden="true">TUV</small></button></ui-button><ui-button><button class="key">9<small aria-hidden="true">WXYZ</small></button></ui-button>
+      <ui-button disabled focusable-when-disabled><button class="key ghost" aria-label="Unlock with a passkey (not set up)"><i data-icon="fingerprint" style="opacity:.5"></i></button></ui-button><ui-button><button class="key">0</button></ui-button><ui-button><button class="key ghost" aria-label="Delete last digit"><i data-icon="delete"></i></button></ui-button>
     </div>
     <div class="links">
-      <span><i data-icon="users" style="width:14px;height:14px"></i>Switch profile</span>
-      <span><i data-icon="log-out" style="width:14px;height:14px"></i>Sign out</span>
-      <span><i data-icon="circle-help" style="width:14px;height:14px"></i>Forgot PIN?</span>
+      <ui-button><button><i data-icon="users" style="width:14px;height:14px"></i>Switch profile</button></ui-button>
+      <ui-button><button><i data-icon="log-out" style="width:14px;height:14px"></i>Sign out</button></ui-button>
+      <ui-button><button><i data-icon="circle-help" style="width:14px;height:14px"></i>Forgot PIN?</button></ui-button>
     </div>
   </div>
   <div class="notice"><i data-tile="calendar" data-size="28"></i><div class="col"><b>Design review</b><span style="opacity:.8">in 15 minutes · 11:00</span></div></div>
-  <div class="status"><span><i data-icon="cloud-check" style="width:14px;height:14px"></i>Saved locally</span><span><i data-icon="languages" style="width:14px;height:14px"></i>EN</span><span><i data-icon="accessibility" style="width:14px;height:14px"></i></span><span><i data-icon="power" style="width:14px;height:14px"></i></span></div>
+  <div class="status"><span><i data-icon="cloud-check" style="width:14px;height:14px"></i>Saved locally</span><span><i data-icon="languages" style="width:14px;height:14px"></i>EN</span><ui-button><button aria-label="Accessibility options"><i data-icon="accessibility" style="width:14px;height:14px"></i></button></ui-button><ui-button><button aria-label="Power options"><i data-icon="power" style="width:14px;height:14px"></i></button></ui-button></div>
 </div>
 <script src="shared/icons.js"></script>
 <script src="shared/shell.js"></script>

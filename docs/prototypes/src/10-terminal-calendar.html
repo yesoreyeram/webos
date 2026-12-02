@@ -30,20 +30,22 @@
   .ev.dot { background: transparent; color: var(--text-2); padding-left: 2px; display: flex; gap: 5px; align-items: center; }
   .ev.dot::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: currentColor; flex: none; }
   .rail { width: 236px; flex: none; border-left: 1px solid var(--border); background: var(--surface-2); padding: 14px; display: flex; flex-direction: column; gap: 14px; }
-  .ag { display: flex; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-1); border: 1px solid var(--border); }
-  .ag + .ag { margin-top: 6px; }
+  .agenda { display: flex; flex-direction: column; gap: 6px; }
+  .ag { width: 100%; text-align: left; display: flex; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-1); border: 1px solid var(--border); }
+  .ag:hover { border-color: var(--border-strong); }
   .ag .bar { width: 3px; border-radius: 3px; align-self: stretch; }
   .clockface { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border); }
   .city { display: flex; align-items: center; padding: 7px 0; border-top: 1px solid var(--border); }
   .city b { font-variant-numeric: tabular-nums; }
+  .app-switch { position: absolute; left: 50%; transform: translateX(-50%); }
 </style>
 </head>
 <body>
 <div class="screen" id="screen">
   <section class="win term inactive" aria-label="Terminal">
-    <div class="titlebar"><i data-tile="terminal" data-size="20"></i><span>Terminal</span><span style="font-weight:500;color:#9aa3b2">~/Documents</span>
-      <div class="win-controls"><span class="wc"><i data-icon="plus"></i></span><span class="wc"><i data-icon="minus"></i></span><span class="wc"><i data-icon="copy"></i></span><span class="wc"><i data-icon="x"></i></span></div></div>
-<div class="term-body"><span class="dim">WebOS Terminal 1.0 · type 'help' to list commands</span>
+    <div class="titlebar"><i data-tile="terminal" data-size="20" data-decorative></i><span>Terminal</span><span style="font-weight:500;color:#9aa3b2">~/Documents</span>
+      <i data-win-controls="new,min,max,close" data-max="restore"></i></div>
+<div class="term-body" role="log" aria-label="Terminal output"><span class="dim">WebOS Terminal 1.0 · type 'help' to list commands</span>
 <span class="u">jordan@work</span>:<span class="p">~</span>$ ls
 <span class="d">Desktop</span>  <span class="d">Documents</span>  <span class="d">Downloads</span>  <span class="d">Pictures</span>
 <span class="u">jordan@work</span>:<span class="p">~</span>$ cd Documents
@@ -66,30 +68,42 @@ Standup: kernel review at 11
   </section>
 
   <section class="win cal" aria-label="Calendar">
-    <div class="titlebar"><i data-tile="calendar" data-size="20"></i><span>Calendar</span>
-      <div class="segmented" style="position:absolute;left:50%;transform:translateX(-50%)"><span class="on"><i data-icon="calendar-days" style="width:13px;height:13px"></i>Calendar</span><span><i data-icon="clock" style="width:13px;height:13px"></i>Clock</span><span><i data-icon="timer" style="width:13px;height:13px"></i>Timer</span></div>
-      <div class="win-controls"><span class="wc"><i data-icon="minus"></i></span><span class="wc"><i data-icon="copy"></i></span><span class="wc close"><i data-icon="x"></i></span></div></div>
+    <div class="titlebar"><i data-tile="calendar" data-size="20" data-decorative></i><span>Calendar</span>
+      <ui-segmented-control class="segmented app-switch" aria-label="Calendar and Clock" default-value="calendar">
+        <ui-segmented-control-indicator></ui-segmented-control-indicator>
+        <ui-segmented-control-item value="calendar"><i data-icon="calendar-days" style="width:13px;height:13px"></i>Calendar</ui-segmented-control-item>
+        <ui-segmented-control-item value="clock"><i data-icon="clock" style="width:13px;height:13px"></i>Clock</ui-segmented-control-item>
+        <ui-segmented-control-item value="timer"><i data-icon="timer" style="width:13px;height:13px"></i>Timer</ui-segmented-control-item>
+      </ui-segmented-control>
+      <i data-win-controls="min,max,close" data-max="restore"></i></div>
     <div class="calbar">
-      <span class="btn sm">Today</span>
-      <span class="btn ghost sm icon"><i data-icon="chevron-left"></i></span><span class="btn ghost sm icon"><i data-icon="chevron-right"></i></span>
-      <h2>October 2026</h2>
+      <ui-button><button class="btn sm">Today</button></ui-button>
+      <ui-button><button class="btn ghost sm icon" aria-label="Previous month"><i data-icon="chevron-left"></i></button></ui-button><ui-button><button class="btn ghost sm icon" aria-label="Next month"><i data-icon="chevron-right"></i></button></ui-button>
+      <h2 id="cal-month">October 2026</h2>
       <span class="spacer"></span>
-      <div class="segmented"><span class="on">Month</span><span>Week</span><span>Agenda</span></div>
-      <span class="btn sm primary"><i data-icon="plus" style="width:14px;height:14px"></i>New event</span>
+      <ui-segmented-control class="segmented" aria-label="Calendar view" default-value="month">
+        <ui-segmented-control-indicator></ui-segmented-control-indicator>
+        <ui-segmented-control-item value="month">Month</ui-segmented-control-item>
+        <ui-segmented-control-item value="week">Week</ui-segmented-control-item>
+        <ui-segmented-control-item value="agenda">Agenda</ui-segmented-control-item>
+      </ui-segmented-control>
+      <ui-button><button class="btn sm primary"><i data-icon="plus" style="width:14px;height:14px"></i>New event</button></ui-button>
     </div>
     <div class="win-body">
-      <div class="grid" id="grid"></div>
+      <div class="grid" id="grid" role="group" aria-labelledby="cal-month"></div>
       <aside class="rail">
         <div>
-          <div class="label" style="margin-bottom:8px">Today · Mon 26 Oct</div>
-          <div class="ag"><span class="bar" style="background:#e11d48"></span><div><b>Design review</b><div class="t-xs muted">11:00 – 11:45 · in 18 min</div></div></div>
-          <div class="ag"><span class="bar" style="background:#2563eb"></span><div><b>Sprint planning</b><div class="t-xs muted">14:00 – 15:00</div></div></div>
-          <div class="ag"><span class="bar" style="background:#16a34a"></span><div><b>Gym</b><div class="t-xs muted">18:30 · Personal reminder</div></div></div>
+          <div class="label" style="margin-bottom:8px" id="agenda-label">Today · Mon 26 Oct</div>
+          <div class="agenda" role="group" aria-labelledby="agenda-label">
+            <ui-button><button class="ag"><span class="bar" style="background:#e11d48"></span><span><b>Design review</b><span class="t-xs muted" style="display:block">11:00 – 11:45 · in 18 min</span></span></button></ui-button>
+            <ui-button><button class="ag"><span class="bar" style="background:#2563eb"></span><span><b>Sprint planning</b><span class="t-xs muted" style="display:block">14:00 – 15:00</span></span></button></ui-button>
+            <ui-button><button class="ag"><span class="bar" style="background:#16a34a"></span><span><b>Gym</b><span class="t-xs muted" style="display:block">18:30 · Personal reminder</span></span></button></ui-button>
+          </div>
         </div>
         <div>
           <div class="label" style="margin-bottom:8px">World clock</div>
           <div class="clockface">
-            <svg width="58" height="58" viewBox="0 0 60 60" aria-label="Analog clock 10:42"><circle cx="30" cy="30" r="28" fill="var(--surface-2)" stroke="var(--border-strong)"/><g stroke="var(--text-3)" stroke-width="1.5"><line x1="30" y1="5" x2="30" y2="9"/><line x1="55" y1="30" x2="51" y2="30"/><line x1="30" y1="55" x2="30" y2="51"/><line x1="5" y1="30" x2="9" y2="30"/></g><line x1="30" y1="30" x2="21.8" y2="19.9" stroke="var(--text-1)" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="30" x2="11" y2="36.2" stroke="var(--text-1)" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="30" r="2.5" fill="var(--accent)"/></svg>
+            <svg width="58" height="58" viewBox="0 0 60 60" role="img" aria-label="Analog clock showing 10:42"><circle cx="30" cy="30" r="28" fill="var(--surface-2)" stroke="var(--border-strong)"/><g stroke="var(--text-3)" stroke-width="1.5"><line x1="30" y1="5" x2="30" y2="9"/><line x1="55" y1="30" x2="51" y2="30"/><line x1="30" y1="55" x2="30" y2="51"/><line x1="5" y1="30" x2="9" y2="30"/></g><line x1="30" y1="30" x2="21.8" y2="19.9" stroke="var(--text-1)" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="30" x2="11" y2="36.2" stroke="var(--text-1)" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="30" r="2.5" fill="var(--accent)"/></svg>
             <div><div class="t-2xl strong" style="font-variant-numeric:tabular-nums">10:42</div><div class="t-xs muted">Berlin · CET (UTC+1)</div></div>
           </div>
           <div style="margin-top:8px">
