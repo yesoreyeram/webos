@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>WebOS prototype: App launcher</title>
+<link rel="stylesheet" href="shared/proto.css" />
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script src="shared/icons.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  Shell.init({ dock: { running: ['files'], active: 'files', open: 'launcher' } });
+</script>
+</body>
+</html>

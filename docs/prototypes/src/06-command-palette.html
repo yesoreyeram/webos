@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>WebOS prototype: Command palette</title>
+<link rel="stylesheet" href="shared/proto.css" />
+<style>
+  .bgwin { left: 160px; top: 90px; width: 820px; height: 600px; }
+  .bgwin2 { left: 620px; top: 160px; width: 700px; height: 560px; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <section class="win bgwin inactive" aria-label="Files">
+    <div class="titlebar"><i data-tile="files" data-size="20" data-decorative></i><span>Documents</span><i data-win-controls="min,max,close"></i></div>
+    <div class="win-body">
+      <aside class="sidebar"><ui-listbox class="nav" aria-label="Places" default-value="documents"><ui-listbox-item class="nav-item" value="home"><i data-icon="house"></i>Home</ui-listbox-item><ui-listbox-item class="nav-item" value="desktop"><i data-icon="monitor"></i>Desktop</ui-listbox-item><ui-listbox-item class="nav-item" value="documents"><i data-icon="file-text"></i>Documents</ui-listbox-item><ui-listbox-item class="nav-item" value="pictures"><i data-icon="images"></i>Pictures</ui-listbox-item><ui-listbox-item class="nav-item" value="downloads"><i data-icon="download"></i>Downloads</ui-listbox-item></ui-listbox></aside>
+      <div class="grow table"><div class="tr th" style="grid-template-columns:1fr 120px" aria-hidden="true"><span>Name</span><span>Modified</span><span>Size</span></div><ui-listbox aria-label="Documents"><ui-listbox-item class="tr" value="projects" style="grid-template-columns:1fr 120px"><span class="name"><span class="ficon folder"><i data-icon="folder"></i></span>Projects</span><span class="meta">Today</span></ui-listbox-item><ui-listbox-item class="tr" value="meeting-notes" style="grid-template-columns:1fr 120px"><span class="name"><span class="ficon folder"><i data-icon="folder"></i></span>Meeting notes</span><span class="meta">Yesterday</span></ui-listbox-item><ui-listbox-item class="tr" value="q4" style="grid-template-columns:1fr 120px"><span class="name"><span class="ficon md"><i data-icon="file-text"></i></span>Q4-plan.md</span><span class="meta">Today</span></ui-listbox-item><ui-listbox-item class="tr" value="roadmap" style="grid-template-columns:1fr 120px"><span class="name"><span class="ficon md"><i data-icon="file-text"></i></span>roadmap-2027.md</span><span class="meta">22 Oct</span></ui-listbox-item><ui-listbox-item class="tr" value="notes" style="grid-template-columns:1fr 120px"><span class="name"><span class="ficon txt"><i data-icon="file-pen-line"></i></span>notes.txt</span><span class="meta">25 Oct</span></ui-listbox-item><ui-listbox-item class="tr" value="architecture" style="grid-template-columns:1fr 120px"><span class="name"><span class="ficon img"><i data-icon="file-image"></i></span>architecture.png</span><span class="meta">20 Oct</span></ui-listbox-item></ui-listbox></div>
+    </div>
+  </section>
+  <section class="win bgwin2 inactive" aria-label="Calendar"><div class="titlebar"><i data-tile="calendar" data-size="20" data-decorative></i><span>Calendar</span><i data-win-controls="min,max,close"></i></div><div class="win-body"></div></section>
+</div>
+<script src="shared/icons.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  Shell.init({ topbar: { open: 'palette' }, dock: { running: ['files', 'calendar'], active: 'files' } });
+</script>
+</body>
+</html>

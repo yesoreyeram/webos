@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>WebOS prototype: Multitasking with snap layouts</title>
+<link rel="stylesheet" href="shared/proto.css" />
+<style>
+  .files { left: 8px; top: 46px; width: 708px; height: 758px; }
+  .editor { left: 724px; top: 46px; width: 708px; height: 758px; }
+  .storage { margin-top: auto; padding: 10px 8px 4px; }
+  .storage .meter { margin: 8px 0 6px; }
+  .cols { grid-template-columns: 1fr 128px 74px; }
+  .doc-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .doc-tabs [data-slot='tabs-panel'] { flex: 1; min-height: 0; display: flex; flex-direction: column; outline: none; }
+  .tabs { height: 38px; flex: none; display: flex; align-items: flex-end; gap: 2px; padding: 0 8px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .tabs [data-slot='tabs-list'] { display: flex; align-items: flex-end; gap: 2px; }
+  .tab { height: 31px; padding: 0 10px 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 8px 8px 0 0; color: var(--text-2); font-weight: 500; font-size: 12.5px; }
+  .tab:hover { color: var(--text-1); background: var(--surface-3); }
+  .tab[data-selected] { background: var(--surface-1); color: var(--text-1); box-shadow: 0 0 0 1px var(--border); clip-path: inset(-2px -2px 0 -2px); }
+  .tab.new { padding: 0 8px; align-self: flex-end; }
+  .tab .x { width: 16px; height: 16px; color: var(--text-3); }
+  .tab .mod { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); }
+  .codearea { flex: 1; display: flex; font-family: var(--font-mono); font-size: 12.5px; line-height: 22px; overflow: hidden; }
+  .gutter { width: 48px; padding: 12px 10px 0 0; text-align: right; color: var(--text-3); background: var(--surface-1); user-select: none; }
+  .lines { flex: 1; padding: 12px 16px 0 6px; white-space: pre; color: var(--text-1); }
+  .cur-line { background: var(--accent-soft); margin: 0 -16px 0 -6px; padding: 0 16px 0 6px; }
+  .h { color: var(--accent-text); font-weight: 700; }
+  .b { color: var(--text-3); }
+  .k { color: #c026d3; }
+  [data-theme='dark'] .k { color: #ec9bf6; }
+  .q { color: var(--text-2); font-style: italic; }
+  .c { background: var(--surface-3); border-radius: 4px; }
+  .caret { display: inline-block; width: 2px; height: 16px; background: var(--accent); vertical-align: -3px; margin-left: 1px; }
+  .pill-edited { font-size: 11px; color: var(--text-3); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+
+  <!-- Files (snapped left) -->
+  <section class="win files inactive" aria-label="Files">
+    <div class="titlebar">
+      <i data-tile="files" data-size="20" data-decorative></i><span>Documents</span>
+      <i data-win-controls="min,max,close" data-max="restore"></i>
+    </div>
+    <div class="win-body">
+      <aside class="sidebar">
+        <div class="label" id="fav-label">Favorites</div>
+        <ui-listbox class="nav" aria-labelledby="fav-label" default-value="documents">
+          <ui-listbox-item class="nav-item" value="home"><i data-icon="house"></i>Home</ui-listbox-item>
+          <ui-listbox-item class="nav-item" value="desktop"><i data-icon="monitor"></i>Desktop</ui-listbox-item>
+          <ui-listbox-item class="nav-item" value="documents"><i data-icon="file-text"></i>Documents<span class="count">8</span></ui-listbox-item>
+          <ui-listbox-item class="nav-item" value="pictures"><i data-icon="images"></i>Pictures</ui-listbox-item>
+          <ui-listbox-item class="nav-item" value="downloads"><i data-icon="download"></i>Downloads</ui-listbox-item>
+        </ui-listbox>
+        <div class="label" id="lib-label">Library</div>
+        <ui-listbox class="nav" aria-labelledby="lib-label">
+          <ui-listbox-item class="nav-item" value="recent"><i data-icon="history"></i>Recent</ui-listbox-item>
+          <ui-listbox-item class="nav-item" value="starred"><i data-icon="star"></i>Starred</ui-listbox-item>
+          <ui-listbox-item class="nav-item" value="trash"><i data-icon="trash-2"></i>Trash<span class="count">3</span></ui-listbox-item>
+        </ui-listbox>
+        <div class="storage">
+          <div class="row t-sm medium" id="storage-label"><i data-icon="hard-drive" style="width:14px;height:14px;color:var(--text-3)"></i>&nbsp;Storage</div>
+          <ui-meter class="meter" value="18" aria-labelledby="storage-label"><ui-meter-track><ui-meter-indicator></ui-meter-indicator></ui-meter-track></ui-meter>
+          <div class="t-xs subtle">362 MB of 2 GB used</div>
+        </div>
+      </aside>
+      <div class="col grow">
+        <ui-toolbar class="toolbar" aria-label="Files">
+          <ui-toolbar-button><button class="btn ghost icon sm" aria-label="Back"><i data-icon="arrow-left"></i></button></ui-toolbar-button>
+          <ui-toolbar-button disabled><button class="btn ghost icon sm" aria-label="Forward"><i data-icon="arrow-right"></i></button></ui-toolbar-button>
+          <div class="crumb"><ui-toolbar-button><button class="crumb-btn">Home</button></ui-toolbar-button><i data-icon="chevron-right"></i><span class="cur" aria-current="page">Documents</span></div>
+          <span class="spacer"></span>
+          <label class="input" style="width:150px;height:28px"><i data-icon="search" style="width:14px;height:14px"></i><ui-toolbar-input><input type="search" placeholder="Search" aria-label="Search Documents" /></ui-toolbar-input></label>
+          <ui-toggle-group class="btn-group" aria-label="View" default-value="list" deselectable="false">
+            <ui-toggle value="list"><button class="btn sm icon" aria-label="List view"><i data-icon="list"></i></button></ui-toggle>
+            <ui-toggle value="grid"><button class="btn sm icon" aria-label="Grid view"><i data-icon="grid-2x2"></i></button></ui-toggle>
+          </ui-toggle-group>
+          <ui-toolbar-button><button class="btn sm primary"><i data-icon="plus" style="width:14px;height:14px"></i>New</button></ui-toolbar-button>
+        </ui-toolbar>
+        <div class="table">
+          <div class="tr th cols" aria-hidden="true"><span class="row gap-4">Name <i data-icon="chevron-up" style="width:12px;height:12px"></i></span><span>Modified</span><span>Size</span></div>
+          <ui-listbox aria-label="Documents" default-value="q4">
+            <ui-listbox-item class="tr cols" value="projects"><span class="name"><span class="ficon folder"><i data-icon="folder"></i></span>Projects</span><span class="meta">Today, 09:14</span><span class="meta">6 items</span></ui-listbox-item>
+            <ui-listbox-item class="tr cols" value="meeting-notes"><span class="name"><span class="ficon folder"><i data-icon="folder"></i></span>Meeting notes</span><span class="meta">Yesterday</span><span class="meta">12 items</span></ui-listbox-item>
+            <ui-listbox-item class="tr cols" value="q4"><span class="name"><span class="ficon md"><i data-icon="file-text"></i></span>Q4-plan.md</span><span class="meta">Today, 10:41</span><span class="meta">4.1 KB</span></ui-listbox-item>
+            <ui-listbox-item class="tr cols" value="roadmap"><span class="name"><span class="ficon md"><i data-icon="file-text"></i></span>roadmap-2027.md</span><span class="meta">22 Oct</span><span class="meta">8.6 KB</span></ui-listbox-item>
+            <ui-listbox-item class="tr cols" value="notes"><span class="name"><span class="ficon txt"><i data-icon="file-pen-line"></i></span>notes.txt</span><span class="meta">25 Oct</span><span class="meta">1.2 KB</span></ui-listbox-item>
+            <ui-listbox-item class="tr cols" value="architecture"><span class="name"><span class="ficon img"><i data-icon="file-image"></i></span>architecture.png</span><span class="meta">20 Oct</span><span class="meta">248 KB</span></ui-listbox-item>
+            <ui-listbox-item class="tr cols" value="budget"><span class="name"><span class="ficon code"><i data-icon="file-code"></i></span>budget.csv</span><span class="meta">18 Oct</span><span class="meta">3.4 KB</span></ui-listbox-item>
+            <ui-listbox-item class="tr cols" value="welcome"><span class="name"><span class="ficon md"><i data-icon="book-open"></i></span>Welcome.md</span><span class="meta">12 Oct</span><span class="meta">2.0 KB</span></ui-listbox-item>
+          </ui-listbox>
+        </div>
+        <span class="spacer" style="margin:auto 0 0"></span>
+        <div class="statusbar"><span>8 items</span><span class="sep"></span><span>1 selected · 4.1 KB</span><span class="spacer row gap-4"><i data-icon="shield-check" style="width:13px;height:13px;color:var(--success)"></i>Stored on this device</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editor (snapped right, focused, snap flyout open) -->
+  <section class="win editor" aria-label="Text Editor">
+    <div class="titlebar">
+      <i data-tile="editor" data-size="20" data-decorative></i><span>Q4-plan.md</span><span class="pill-edited">Edited</span>
+      <i data-win-controls="min,max,close" data-max="restore" data-snap="open"></i>
+    </div>
+    <ui-tabs class="doc-tabs" default-value="q4">
+    <div class="tabs">
+      <ui-tabs-list aria-label="Open documents">
+        <ui-tabs-tab value="q4"><button class="tab"><i data-icon="file-text" style="width:14px;height:14px;color:#7c3aed"></i>Q4-plan.md<span class="mod" role="img" aria-label="unsaved changes"></span></button></ui-tabs-tab>
+        <ui-tabs-tab value="notes"><button class="tab"><i data-icon="file-pen-line" style="width:14px;height:14px"></i>notes.txt<i data-icon="x" class="x"></i></button></ui-tabs-tab>
+      </ui-tabs-list>
+      <ui-button><button class="tab new" aria-label="New document"><i data-icon="plus" style="width:14px;height:14px"></i></button></ui-button>
+    </div>
+    <ui-tabs-panel value="q4">
+    <div class="toolbar" style="height:42px">
+      <ui-toolbar class="tools" aria-label="Formatting">
+        <ui-toolbar-button><button class="btn sm"><i data-icon="save" style="width:14px;height:14px"></i>Save</button></ui-toolbar-button>
+        <ui-toolbar-separator class="vdivider" style="margin:10px 2px"></ui-toolbar-separator>
+        <ui-toolbar-button><button class="btn ghost sm icon" aria-label="Undo"><i data-icon="undo-2"></i></button></ui-toolbar-button>
+        <ui-toolbar-button><button class="btn ghost sm icon" aria-label="Redo"><i data-icon="redo-2"></i></button></ui-toolbar-button>
+        <ui-toolbar-separator class="vdivider" style="margin:10px 2px"></ui-toolbar-separator>
+        <ui-toolbar-button><button class="btn ghost sm icon" aria-label="Bold"><i data-icon="bold"></i></button></ui-toolbar-button>
+        <ui-toolbar-button><button class="btn ghost sm icon" aria-label="Italic"><i data-icon="italic"></i></button></ui-toolbar-button>
+        <ui-toolbar-button><button class="btn ghost sm icon" aria-label="Heading"><i data-icon="hash"></i></button></ui-toolbar-button>
+        <ui-toolbar-button><button class="btn ghost sm icon" aria-label="Bulleted list"><i data-icon="list"></i></button></ui-toolbar-button>
+        <ui-toolbar-button><button class="btn ghost sm icon" aria-label="Insert link"><i data-icon="link"></i></button></ui-toolbar-button>
+      </ui-toolbar>
+      <span class="spacer"></span>
+      <ui-segmented-control class="segmented" aria-label="View mode" default-value="edit">
+        <ui-segmented-control-indicator></ui-segmented-control-indicator>
+        <ui-segmented-control-item value="edit"><i data-icon="pencil" style="width:13px;height:13px"></i>Edit</ui-segmented-control-item>
+        <ui-segmented-control-item value="split"><i data-icon="columns-2" style="width:13px;height:13px"></i>Split</ui-segmented-control-item>
+        <ui-segmented-control-item value="preview"><i data-icon="eye" style="width:13px;height:13px"></i>Preview</ui-segmented-control-item>
+      </ui-segmented-control>
+    </div>
+    <div class="codearea" role="textbox" aria-multiline="true" aria-label="Q4-plan.md contents" aria-readonly="true">
+      <div class="gutter">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20<br>21<br>22<br>23</div>
+      <div class="lines"><span class="h"># Q4 Plan: WebOS launch</span>
+
+<span class="h">## Goals</span>
+<span class="b">-</span> Ship <span class="k">**v1.0**</span> to GitHub Pages
+<span class="b">-</span> Multiple profiles per account, PIN encryption
+<span class="b">-</span> WCAG 2.2 AA across the shell and core apps
+
+<span class="h">## Milestones</span>
+<span class="b">|</span> Week <span class="b">|</span> Deliverable          <span class="b">|</span> Owner  <span class="b">|</span>
+<span class="b">|------|----------------------|--------|</span>
+<span class="b">|</span> 44   <span class="b">|</span> Prototype sign-off   <span class="b">|</span> Jordan <span class="b">|</span>
+<div class="cur-line"><span class="b">|</span> 46   <span class="b">|</span> Kernel + VFS         <span class="b">|</span> Priya<span class="caret"></span>  <span class="b">|</span></div><span class="b">|</span> 48   <span class="b">|</span> Apps + e2e suite     <span class="b">|</span> Alex   <span class="b">|</span>
+
+<span class="q">&gt; <span class="k">**Note:**</span> all data stays on this device.</span>
+
+<span class="h">## Risks</span>
+<span class="b">-</span> Storage quota on Safari (<span class="c">`~1 GB`</span>)
+<span class="b">-</span> Google client ID setup per environment
+<span class="b">-</span> Large file uploads (&gt; 25 MB) are rejected
+
+<span class="h">## Next steps</span>
+<span class="b">1.</span> Review prototypes with stakeholders</div>
+    </div>
+    <div class="statusbar"><span>Ln 12, Col 34</span><span class="sep"></span><span>Markdown</span><span class="sep"></span><span>UTF-8</span><span class="sep"></span><span>Spaces: 2</span><span class="spacer">Auto-saved 10:41</span></div>
+    </ui-tabs-panel>
+    <ui-tabs-panel value="notes"></ui-tabs-panel>
+    </ui-tabs>
+  </section>
+
+</div>
+<script src="shared/icons.js"></script>
+<script src="shared/shell.js"></script>
+<script>
+  Shell.init({
+    topbar: { workspaces: ['Main', 'Research'], wsCounts: [2, 1] },
+    dock: { running: ['files', 'editor'], active: 'editor' },
+  });
+</script>
+</body>
+</html>

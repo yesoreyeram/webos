@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vite/
+# Copied from node_modules/@ui-sdk/web by `npm run prototypes:vendor`
+docs/prototypes/vendor/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
