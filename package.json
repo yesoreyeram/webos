@@ -19,12 +19,12 @@
     "check:docs": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
-    "@playwright/test": "1.63.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.65.1",
     "@ui-sdk/core": "0.1.0-beta.23",
     "@ui-sdk/web": "0.1.0-beta.23",
-    "lucide-static": "^1.61.0",
-    "mermaid": "^12.2.0",
-    "vitest": "^5.0.5"
+    "lucide-static": "^1.84.0",
+    "mermaid": "^12.4.0",
+    "vitest": "^5.1.2"
   }
 }
